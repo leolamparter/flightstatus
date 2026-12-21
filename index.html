@@ -45,16 +45,8 @@
       cursor: pointer;
     }
 
-    .clock-main {
-      font-size: 1.05rem;
-      font-weight: 500;
-      color: #8e8e98;
-    }
-
-    .clock-sub {
-      font-size: 0.85rem;
-      color: var(--gray-dim);
-    }
+    .clock-main { font-size: 1.05rem; font-weight: 500; color: #8e8e98; }
+    .clock-sub { font-size: 0.85rem; color: var(--gray-dim); }
 
     .stage {
       position: relative;
@@ -166,8 +158,10 @@
     .divider { height: 1px; background: #1a1a1f; }
     .stack { display: flex; flex-direction: column; gap: 8px; }
     .row { display: flex; gap: 8px; align-items: center; }
-    .row > * { flex: 1; }
-    .row input[type="color"] { flex: 0 0 44px; width: 44px; height: 40px; padding: 2px; }
+    .row > select, .row > input[type="text"], .row > input[type="password"] { flex: 1; min-width: 0; }
+    .row > input[type="color"] { width: 44px; height: 40px; padding: 2px; flex: 0 0 44px; }
+    .row > button.shrink { flex: 0 0 auto; }
+    .row > button:not(.shrink) { flex: 1; }
 
     select, input[type="text"], input[type="password"] {
       width: 100%;
@@ -232,7 +226,7 @@
 
       <div class="row">
         <input type="password" id="gh-token" placeholder="Fine-grained PAT" />
-        <button class="btn-secondary" id="save-token">Save</button>
+        <button class="btn-secondary shrink" id="save-token">Save</button>
       </div>
 
       <div class="step-meta" id="step-meta">1 / 22 · Driving to airport</div>
@@ -240,7 +234,7 @@
       <div class="stack">
         <div class="row">
           <select id="step-select"></select>
-          <button class="btn-primary" id="btn-set-step" style="flex:0 0 auto;">Set</button>
+          <button class="btn-primary shrink" id="btn-set-step">Set</button>
         </div>
         <div class="row">
           <button class="btn-secondary" id="btn-prev">← Back</button>
@@ -303,6 +297,281 @@
       { title: "Boarded to STX", color: "#ea580c", tz: "America/New_York", gmt: "GMT-5", noWifi: true },
       { title: "Flying to STX", color: "#db2777", tz: "America/New_York", gmt: "GMT-5", noWifi: true },
       { title: "Landed in STX", color: "#16a34a", tz: "America/St_Croix", gmt: "GMT-4" }
+    ];
+
+    const stepSelect = document.getElementById("step-select");
+    STEPS.forEach((s, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `${i + 1}. ${s.title}`;
+      stepSelect.appendChild(opt);
+    });
+
+    let currentStep = 0;
+    let currentCustom = null;
+
+    function formatClock(date, timeZone) {
+      try {
+        return new Intl.DateTimeFormat("en-GB", {
+          timeZone,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).format(date);
+      } catch {
+        return date.toTimeString().slice(0, 8);
+      }
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const viewerTZ = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const step = STEPS[currentStep] || STEPS[0];
+      document.getElementById("their-time").textContent = formatClock(now, viewerTZ);
+      document.getElementById("my-time").textContent = `${formatClock(now, step.tz)} · ${step.gmt}`;
+    }
+
+    function getActiveDisplay() {
+      const step = STEPS[currentStep] || STEPS[0];
+      if (currentCustom && currentCustom.text) {
+        return { title: currentCustom.text, color: currentCustom.color || "#dc2626", sub: currentCustom.sub || "", noWifi: false };
+      }
+      return { title: step.title, color: step.color, sub: "", noWifi: Boolean(step.noWifi) };
+    }
+
+    function render(stepIndex, custom) {
+      currentStep = Math.max(0, Math.min(STEPS.length - 1, Number(stepIndex) || 0));
+      currentCustom = custom && custom.text ? custom : null;
+      stepSelect.value = String(currentStep);
+
+      const step = STEPS[currentStep];
+      const active = getActiveDisplay();
+      const textEl = document.getElementById("status-text");
+      const noWifiEl = document.getElementById("no-wifi");
+      const subEl = document.getElementById("sub-note");
+
+      document.documentElement.style.setProperty("--glow", active.color);
+      textEl.textContent = active.title;
+      subEl.textContent = active.sub;
+
+      if (active.noWifi) {
+        noWifiEl.innerHTML = `${WIFI_OFF_SVG}<span>no Internet connection anymore</span>`;
+        noWifiEl.classList.remove("hidden");
+      } else {
+        noWifiEl.classList.add("hidden");
+      }
+
+      document.getElementById("step-meta").textContent = `${currentStep + 1} / ${STEPS.length} · ${step.title}`;
+      updateClocks();
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch(`status.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        render(data.step ?? 0, data.custom ?? null);
+      } catch {}
+    }
+
+    render(0, null);
+    setInterval(updateClocks, 1000);
+    fetchStatus();
+    setInterval(fetchStatus, 15000);
+
+    function attachTripleTap(el) {
+      let count = 0;
+      let timer = null;
+      el.addEventListener("click", () => {
+        count++;
+        clearTimeout(timer);
+        timer = setTimeout(() => (count = 0), 600);
+        if (count >= 3) {
+          count = 0;
+          document.getElementById("gh-token").value = localStorage.getItem("ft_token") || "";
+          document.getElementById("admin-msg").textContent = "";
+          document.getElementById("card-preview").classList.add("hidden");
+          document.getElementById("admin-modal").classList.remove("hidden");
+        }
+      });
+    }
+
+    attachTripleTap(document.getElementById("top-trigger"));
+    attachTripleTap(document.getElementById("status-trigger"));
+
+    document.getElementById("save-token").addEventListener("click", () => {
+      const v = document.getElementById("gh-token").value.trim();
+      localStorage.setItem("ft_token", v);
+      document.getElementById("admin-msg").textContent = v ? "Saved." : "Cleared.";
+    });
+
+    document.getElementById("btn-close").addEventListener("click", () => {
+      document.getElementById("admin-modal").classList.add("hidden");
+    });
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin);
+    }
+
+    async function pushState(step, custom, message) {
+      const token = (document.getElementById("gh-token").value || localStorage.getItem("ft_token") || "").trim();
+      const msgEl = document.getElementById("admin-msg");
+      if (!token) {
+        msgEl.textContent = "Paste PAT first.";
+        return;
+      }
+      localStorage.setItem("ft_token", token);
+      msgEl.textContent = "Saving...";
+
+      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/status.json`;
+      const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+
+      try {
+        const getRes = await fetch(url, { headers });
+        if (!getRes.ok) throw new Error(`GET ${getRes.status}`);
+        const file = await getRes.json();
+
+        const payload = { step, custom, updatedAt: new Date().toISOString() };
+        const putRes = await fetch(url, {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({ message, content: toBase64Utf8(JSON.stringify(payload, null, 2)), sha: file.sha })
+        });
+        if (!putRes.ok) throw new Error(`PUT ${putRes.status}`);
+
+        render(step, custom);
+        msgEl.textContent = "Updated.";
+      } catch (e) {
+        msgEl.textContent = e.message;
+      }
+    }
+
+    document.getElementById("btn-set-step").addEventListener("click", () => {
+      const idx = Number(stepSelect.value);
+      pushState(idx, null, `Status: ${STEPS[idx].title}`);
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      const next = Math.min(STEPS.length - 1, currentStep + 1);
+      pushState(next, null, `Status: ${STEPS[next].title}`);
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      const prev = Math.max(0, currentStep - 1);
+      pushState(prev, null, `Status: ${STEPS[prev].title}`);
+    });
+
+    document.getElementById("btn-set-custom").addEventListener("click", () => {
+      const text = document.getElementById("custom-text").value.trim();
+      const color = document.getElementById("custom-color").value;
+      const sub = document.getElementById("custom-sub").value.trim();
+      if (!text) return;
+      pushState(currentStep, { text, color, sub }, `Custom: ${text}`);
+    });
+
+    document.getElementById("btn-clear-custom").addEventListener("click", () => {
+      pushState(currentStep, null, "Cleared custom status");
+    });
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || "#2563eb").replace("#", "");
+      const num = parseInt(clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    async function copyUpdateCard() {
+      const msgEl = document.getElementById("admin-msg");
+      const previewEl = document.getElementById("card-preview");
+      const active = getActiveDisplay();
+
+      const canvas = document.createElement("canvas");
+      const w = 1080;
+      const h = 640;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = 48;
+      const cardX = pad;
+      const cardY = pad;
+      const cardW = w - pad * 2;
+      const cardH = h - pad * 2;
+
+      ctx.save();
+      roundRectPath(ctx, cardX, cardY, cardW, cardH, 44);
+      ctx.fillStyle = "#070709";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#1d1d23";
+      ctx.stroke();
+      ctx.clip();
+
+      const grad = ctx.createRadialGradient(w / 2, h / 2 + 24, 10, w / 2, h / 2 + 24, 420);
+      grad.addColorStop(0, hexToRgba(active.color, 0.55));
+      grad.addColorStop(0.55, hexToRgba(active.color, 0.16));
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+
+      ctx.fillStyle = "#ef4444";
+      ctx.font = '700 28px "DM Sans", -apple-system, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("FLIGHT UPDATE", w / 2, h / 2 - 78);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 72px "DM Sans", -apple-system, sans-serif';
+      const maxWidth = cardW - 110;
+      const words = active.title.split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+
+      const lineHeight = 84;
+      const startY = h / 2 + 16 - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((l, i) => ctx.fillText(l, w / 2, startY + i * lineHeight));
+
+      if (active.noWifi || active.sub) {
+        ctx.fillStyle = "#8e8e98";
+        ctx.font = '500 26px "DM Sans", -apple-system, sans-serif';
+        ctx.fillText(active.noWifi ? "no Internet connection anymore" : active.sub, w / 2, startY + lines.length * lineHeight + 18);
+      }
+      ctx.restore();
+
+      const dataUrl = canvas.toDataURL("image/png");
+      previewEl.src = dataUrl;
+      previewEl.classList.remove("hidden");
+
+       color: "#16a34a", tz: "America/St_Croix", gmt: "GMT-4" }
     ];
 
     const stepSelect = document.getElementById("step-select");
