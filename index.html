@@ -42,6 +42,7 @@
       gap: 4px;
       font-variant-numeric: tabular-nums;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
       cursor: pointer;
     }
 
@@ -56,6 +57,7 @@
       width: 100%;
       max-width: 560px;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
       cursor: pointer;
     }
 
@@ -192,7 +194,7 @@
     }
     .btn-primary { background: #1e53a8; color: #fff; }
     .btn-secondary { background: #15151a; color: #e4e4e7; border: 1px solid #24242b; }
-    .msg { min-height: 18px; font-size: 0.78rem; color: var(--gray); text-align: center; }
+    .msg { min-height: 18px; font-size: 0.78rem; color: var(--gray); text-align: center; word-break: break-word; }
 
     .preview-img {
       width: 100%;
@@ -205,8 +207,8 @@
 <body>
   <main class="screen">
     <div class="clocks" id="top-trigger">
-      <div class="clock-main" id="their-time">00:00:00</div>
-      <div class="clock-sub" id="my-time">00:00:00 · GMT+1</div>
+      <div class="clock-main" id="their-time"></div>
+      <div class="clock-sub" id="my-time"></div>
     </div>
 
     <section class="stage" id="status-trigger">
@@ -272,30 +274,600 @@
     const GH_OWNER = "leolamparter";
     const GH_REPO = "flightstatus";
 
-    const WIFI_OFF_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>`;
+    const WIFI_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>';
 
     const STEPS = [
-      { title: "Driving to airport", color: "#2563eb", tz: "Europe/Berlin", gmt: "GMT+1" },
-      { title: "At airport DUS", color: "#3b82f6", tz: "Europe/Berlin", gmt: "GMT+1" },
-      { title: "Checking in", color: "#6366f1", tz: "Europe/Berlin", gmt: "GMT+1" },
-      { title: "Security", color: "#7c3aed", tz: "Europe/Berlin", gmt: "GMT+1" },
-      { title: "Going to gate", color: "#0284c7", tz: "Europe/Berlin", gmt: "GMT+1" },
-      { title: "At gate", color: "#0d9488", tz: "Europe/Berlin", gmt: "GMT+1" },
-      { title: "Boarding soon", color: "#d97706", tz: "Europe/Berlin", gmt: "GMT+1" },
-      { title: "Boarded", color: "#ea580c", tz: "Europe/Berlin", gmt: "GMT+1", noWifi: true },
-      { title: "Flying to London", color: "#4f46e5", tz: "Europe/Berlin", gmt: "GMT+1", noWifi: true },
-      { title: "Landed / Security in London", color: "#0f766e", tz: "Europe/London", gmt: "GMT+0" },
-      { title: "Going to gate in London", color: "#0284c7", tz: "Europe/London", gmt: "GMT+0" },
-      { title: "At gate in London", color: "#0d9488", tz: "Europe/London", gmt: "GMT+0" },
-      { title: "Boarding soon to Miami", color: "#d97706", tz: "Europe/London", gmt: "GMT+0" },
-      { title: "Boarded to Miami", color: "#ea580c", tz: "Europe/London", gmt: "GMT+0", noWifi: true },
-      { title: "Flying to Miami", color: "#7c3aed", tz: "Europe/London", gmt: "GMT+0", noWifi: true },
-      { title: "Landed / Security in Miami", color: "#0f766e", tz: "America/New_York", gmt: "GMT-5" },
-      { title: "Going to gate in Miami", color: "#0284c7", tz: "America/New_York", gmt: "GMT-5" },
-      { title: "At gate in Miami", color: "#0d9488", tz: "America/New_York", gmt: "GMT-5" },
-      { title: "Boarding soon to STX", color: "#d97706", tz: "America/New_York", gmt: "GMT-5" },
-      { title: "Boarded to STX", color: "#ea580c", tz: "America/New_York", gmt: "GMT-5", noWifi: true },
-      { title: "Flying to STX", color: "#db2777", tz: "America/New_York", gmt: "GMT-5", noWifi: true },
+      { title: "Driving to airport", color: "#2563eb", offsetHours: 1, gmt: "GMT+1" },
+      { title: "At airport DUS", color: "#3b82f6", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Checking in", color: "#6366f1", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Security", color: "#7c3aed", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Going to gate", color: "#0284c7", offsetHours: 1, gmt: "GMT+1" },
+      { title: "At gate", color: "#0d9488", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Boarding soon", color: "#d97706", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Boarded", color: "#ea580c", offsetHours: 1, gmt: "GMT+1", noWifi: true },
+      { title: "Flying to London", color: "#4f46e5", offsetHours: 1, gmt: "GMT+1", noWifi: true },
+      { title: "Landed / Security in London", color: "#0f766e", offsetHours: 0, gmt: "GMT+0" },
+      { title: "Going to gate in London", color: "#0284c7", offsetHours: 0, gmt: "GMT+0" },
+      { title: "At gate in London", color: "#0d9488", offsetHours: 0, gmt: "GMT+0" },
+      { title: "Boarding soon to Miami", color: "#d97706", offsetHours: 0, gmt: "GMT+0" },
+      { title: "Boarded to Miami", color: "#ea580c", offsetHours: 0, gmt: "GMT+0", noWifi: true },
+      { title: "Flying to Miami", color: "#7c3aed", offsetHours: 0, gmt: "GMT+0", noWifi: true },
+      { title: "Landed / Security in Miami", color: "#0f766e", offsetHours: -5, gmt: "GMT-5" },
+      { title: "Going to gate in Miami", color: "#0284c7", offsetHours: -5, gmt: "GMT-5" },
+      { title: "At gate in Miami", color: "#0d9488", offsetHours: -5, gmt: "GMT-5" },
+      { title: "Boarding soon to STX", color: "#d97706", offsetHours: -5, gmt: "GMT-5" },
+      { title: "Boarded to STX", color: "#ea580c", offsetHours: -5, gmt: "GMT-5", noWifi: true },
+      { title: "Flying to STX<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUS → STX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --glow: #2563eb;
+      --text: #ffffff;
+      --gray: #71717a;
+      --gray-dim: #4b4b52;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .screen {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .clocks {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+
+    .clock-main { font-size: 1.05rem; font-weight: 500; color: #8e8e98; }
+    .clock-sub { font-size: 0.85rem; color: var(--gray-dim); }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 560px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+
+    .label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray);
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      margin-bottom: 18px;
+    }
+
+    .glow-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 14px;
+      width: 100%;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      width: 340px;
+      height: 190px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 72%);
+      opacity: 0.55;
+      filter: blur(40px);
+      pointer-events: none;
+      animation: breathe 3.6s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.4; }
+      50% { transform: scale(1.15); opacity: 0.7; }
+    }
+
+    .status-text {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(2.1rem, 8.5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--text);
+    }
+
+    .no-wifi {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      color: var(--gray);
+      font-size: 0.85rem;
+    }
+    .no-wifi svg { width: 15px; height: 15px; }
+
+    .sub-note {
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--gray);
+    }
+
+    .hidden { display: none !important; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #0a0a0d;
+      border: 1px solid #1f1f24;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-title { font-size: 0.9rem; font-weight: 600; color: var(--gray); text-align: center; }
+    .step-meta { font-size: 0.78rem; color: var(--gray); text-align: center; }
+    .divider { height: 1px; background: #1a1a1f; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > select, .row > input[type="text"], .row > input[type="password"] { flex: 1; min-width: 0; }
+    .row > input[type="color"] { width: 44px; height: 40px; padding: 2px; flex: 0 0 44px; }
+    .row > button.shrink { flex: 0 0 auto; }
+    .row > button:not(.shrink) { flex: 1; }
+
+    select, input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #24242b;
+      background: #000;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    input[type="color"] {
+      border-radius: 10px;
+      border: 1px solid #24242b;
+      background: #000;
+      cursor: pointer;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .btn-primary { background: #1e53a8; color: #fff; }
+    .btn-secondary { background: #15151a; color: #e4e4e7; border: 1px solid #24242b; }
+    .msg { min-height: 18px; font-size: 0.78rem; color: var(--gray); text-align: center; word-break: break-word; }
+
+    .preview-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #24242b;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <div class="clocks" id="top-trigger">
+      <div class="clock-main" id="their-time"></div>
+      <div class="clock-sub" id="my-time"></div>
+    </div>
+
+    <section class="stage" id="status-trigger">
+      <div class="label">CURRENT STATUS</div>
+      <div class="glow-wrap">
+        <div class="ambient-glow"></div>
+        <div class="status-text" id="status-text">Driving to airport</div>
+      </div>
+      <div class="no-wifi hidden" id="no-wifi"></div>
+      <div class="sub-note" id="sub-note"></div>
+    </section>
+  </main>
+
+  <div id="admin-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-title">flightstatus</div>
+
+      <div class="row">
+        <input type="password" id="gh-token" placeholder="Fine-grained PAT" />
+        <button class="btn-secondary shrink" id="save-token">Save</button>
+      </div>
+
+      <div class="step-meta" id="step-meta">1 / 22 · Driving to airport</div>
+
+      <div class="stack">
+        <div class="row">
+          <select id="step-select"></select>
+          <button class="btn-primary shrink" id="btn-set-step">Set</button>
+        </div>
+        <div class="row">
+          <button class="btn-secondary" id="btn-prev">← Back</button>
+          <button class="btn-secondary" id="btn-next">Next →</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="stack">
+        <input type="text" id="custom-text" placeholder="Custom status (e.g. Delayed 45m)" />
+        <div class="row">
+          <input type="color" id="custom-color" value="#ef4444" />
+          <input type="text" id="custom-sub" placeholder="Optional note" />
+        </div>
+        <div class="row">
+          <button class="btn-secondary" id="btn-set-custom">Set Custom</button>
+          <button class="btn-secondary" id="btn-clear-custom">Clear</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="stack">
+        <button class="btn-primary" id="btn-copy-card">Copy Update Card</button>
+        <button class="btn-secondary" id="btn-close">Close</button>
+        <img id="card-preview" class="preview-img hidden" alt="Update card preview" />
+      </div>
+
+      <div class="msg" id="admin-msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const GH_OWNER = "leolamparter";
+    const GH_REPO = "flightstatus";
+
+    const WIFI_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>';
+
+    const STEPS = [
+      { title: "Driving to airport", color: "#2563eb", offsetHours: 1, gmt: "GMT+1" },
+      { title: "At airport DUS", color: "#3b82f6", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Checking in", color: "#6366f1", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Security", color: "#7c3aed", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Going to gate", color: "#0284c7", offsetHours: 1, gmt: "GMT+1" },
+      { title: "At gate", color: "#0d9488", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Boarding soon", color: "#d97706", offsetHours: 1, gmt: "GMT+1" },
+      { title: "Boarded", color: "#ea580c", offsetHours: 1, gmt: "GMT+1", noWifi: true },
+      { title: "Flying to London", color: "#4f46e5", offsetHours: 1, gmt: "GMT+1", noWifi: true },
+      { title: "Landed / Security in London", color: "#0f766e", offsetHours: 0, gmt: "GMT+0" },
+      { title: "Going to gate in London", color: "#0284c7", offsetHours: 0, gmt: "GMT+0" },
+      { title: "At gate in London", color: "#0d9488", offsetHours: 0, gmt: "GMT+0" },
+      { title: "Boarding soon to Miami", color: "#d97706", offsetHours: 0, gmt: "GMT+0" },
+      { title: "Boarded to Miami", color: "#ea580c", offsetHours: 0, gmt: "GMT+0", noWifi: true },
+      { title: "Flying to Miami", color: "#7c3aed", offsetHours: 0, gmt: "GMT+0", noWifi: true },
+      { title: "Landed / Security in Miami", color: "#0f766e", offsetHours: -5, gmt: "GMT-5" },
+      { title: "Going to gate in Miami", color: "#0284c7", offsetHours: -5, gmt: "GMT-5" },
+      { title: "At gate in Miami", color: "#0d9488", offsetHours: -5, gmt: "GMT-5" },
+      { title: "Boarding soon to STX", color: "#d97706", offsetHours: -5, gmt: "GMT-5" },
+      { title: "Boarded to STX", color: "#ea580c", offsetHours: -5, gmt: "GMT-5", noWifi: true },
+      { title: "Flying to STX", color: "#db2777", offsetHours: -5, gmt: "GMT-5", noWifi: true },
+      { title: "Landed in STX", color: "#16a34a", offsetHours: -4, gmt: "GMT-4" }
+    ];
+
+    const stepSelect = document.getElementById("step-select");
+    STEPS.forEach((s, i) => {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = `${i + 1}. ${s.title}`;
+      stepSelect.appendChild(opt);
+    });
+
+    let currentStep = 0;
+    let currentCustom = null;
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatOffsetClock(now, offsetHours) {
+      const shifted = new Date(now.getTime() + offsetHours * 3600000);
+      return `${pad2(shifted.getUTCHours())}:${pad2(shifted.getUTCMinutes())}:${pad2(shifted.getUTCSeconds())}`;
+    }
+
+    function formatLocalClock(now) {
+      return `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const step = STEPS[currentStep] || STEPS[0];
+      document.getElementById("their-time").textContent = formatLocalClock(now);
+      document.getElementById("my-time").textContent = `${formatOffsetClock(now, step.offsetHours)} · ${step.gmt}`;
+    }
+
+    function getActiveDisplay() {
+      const step = STEPS[currentStep] || STEPS[0];
+      if (currentCustom && currentCustom.text) {
+        return { title: currentCustom.text, color: currentCustom.color || "#dc2626", sub: currentCustom.sub || "", noWifi: false };
+      }
+      return { title: step.title, color: step.color, sub: "", noWifi: Boolean(step.noWifi) };
+    }
+
+    function render(stepIndex, custom) {
+      currentStep = Math.max(0, Math.min(STEPS.length - 1, Number(stepIndex) || 0));
+      currentCustom = custom && custom.text ? custom : null;
+      stepSelect.value = String(currentStep);
+
+      const step = STEPS[currentStep];
+      const active = getActiveDisplay();
+      const textEl = document.getElementById("status-text");
+      const noWifiEl = document.getElementById("no-wifi");
+      const subEl = document.getElementById("sub-note");
+
+      document.documentElement.style.setProperty("--glow", active.color);
+      textEl.textContent = active.title;
+      subEl.textContent = active.sub;
+
+      if (active.noWifi) {
+        noWifiEl.innerHTML = `${WIFI_OFF_SVG}<span>no Internet connection anymore</span>`;
+        noWifiEl.classList.remove("hidden");
+      } else {
+        noWifiEl.classList.add("hidden");
+      }
+
+      document.getElementById("step-meta").textContent = `${currentStep + 1} / ${STEPS.length} · ${step.title}`;
+      updateClocks();
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch(`status.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        render(data.step ?? 0, data.custom ?? null);
+      } catch {}
+    }
+
+    render(0, null);
+    setInterval(updateClocks, 1000);
+    fetchStatus();
+    setInterval(fetchStatus, 10000);
+
+    function attachTripleTap(el) {
+      let count = 0;
+      let timer = null;
+      const handler = () => {
+        count++;
+        clearTimeout(timer);
+        timer = setTimeout(() => { count = 0; }, 700);
+        if (count >= 3) {
+          count = 0;
+          document.getElementById("gh-token").value = localStorage.getItem("ft_token") || "";
+          document.getElementById("admin-msg").textContent = "";
+          document.getElementById("card-preview").classList.add("hidden");
+          document.getElementById("admin-modal").classList.remove("hidden");
+        }
+      };
+      el.addEventListener("click", handler);
+    }
+
+    attachTripleTap(document.getElementById("top-trigger"));
+    attachTripleTap(document.getElementById("status-trigger"));
+
+    document.getElementById("save-token").addEventListener("click", () => {
+      const v = document.getElementById("gh-token").value.trim();
+      localStorage.setItem("ft_token", v);
+      document.getElementById("admin-msg").textContent = v ? "Saved." : "Cleared.";
+    });
+
+    document.getElementById("btn-close").addEventListener("click", () => {
+      document.getElementById("admin-modal").classList.add("hidden");
+    });
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function pushState(step, custom, message) {
+      const token = (document.getElementById("gh-token").value || localStorage.getItem("ft_token") || "").trim();
+      const msgEl = document.getElementById("admin-msg");
+      if (!token) {
+        msgEl.textContent = "Paste PAT first.";
+        return;
+      }
+      localStorage.setItem("ft_token", token);
+      msgEl.textContent = "Saving...";
+
+      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/status.json`;
+      const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+
+      try {
+        const getRes = await fetch(`${url}?t=${Date.now()}`, { headers, cache: "no-store" });
+        if (!getRes.ok) throw new Error(`GET ${getRes.status}`);
+        const file = await getRes.json();
+
+        const payload = { step, custom, updatedAt: new Date().toISOString() };
+        const putRes = await fetch(url, {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({ message, content: toBase64Utf8(JSON.stringify(payload, null, 2)), sha: file.sha })
+        });
+        if (!putRes.ok) throw new Error(`PUT ${putRes.status}`);
+
+        render(step, custom);
+        msgEl.textContent = "Updated.";
+      } catch (e) {
+        msgEl.textContent = e.message;
+      }
+    }
+
+    document.getElementById("btn-set-step").addEventListener("click", () => {
+      const idx = Number(stepSelect.value);
+      pushState(idx, null, `Status: ${STEPS[idx].title}`);
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      const next = Math.min(STEPS.length - 1, currentStep + 1);
+      pushState(next, null, `Status: ${STEPS[next].title}`);
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      const prev = Math.max(0, currentStep - 1);
+      pushState(prev, null, `Status: ${STEPS[prev].title}`);
+    });
+
+    document.getElementById("btn-set-custom").addEventListener("click", () => {
+      const text = document.getElementById("custom-text").value.trim();
+      const color = document.getElementById("custom-color").value;
+      const sub = document.getElementById("custom-sub").value.trim();
+      if (!text) return;
+      pushState(currentStep, { text, color, sub }, `Custom: ${text}`);
+    });
+
+    document.getElementById("btn-clear-custom").addEventListener("click", () => {
+      pushState(currentStep, null, "Cleared custom status");
+    });
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || "#2563eb").replace("#", "");
+      const num = parseInt(clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    async function copyUpdateCard() {
+      const msgEl = document.getElementById("admin-msg");
+      const previewEl = document.getElementById("card-preview");
+      const active = getActiveDisplay();
+
+      const canvas = document.createElement("canvas");
+      const w = 1080;
+      const h = 640;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = 48;
+      const cardX = pad;
+      const cardY = pad;
+      const cardW = w - pad * 2;
+      const cardH = h - pad * 2;
+
+      ctx.save();
+      roundRectPath(ctx, cardX, cardY, cardW, cardH, 44);
+      ctx.fillStyle = "#070709";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#1d1d23";
+      ctx.stroke();
+      ctx.clip();
+
+      const grad = ctx.createRadialGradient(w / 2, h / 2 + 24, 10, w / 2, h / 2 + 24, 420);
+      grad.addColorStop(0, hexToRgba(active.color, 0.55));
+      grad.addColorStop(0.55, hexToRgba(active.color, 0.16));
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+
+      ctx.fillStyle = "#ef4444";
+      ctx.font = '700 28px "DM Sans", -apple-system, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("FLIGHT UPDATE", w / 2, h / 2 - 78);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 72px "DM Sans", -apple-system, sans-serif';
+      const maxWidth = cardW - 110;
+      const words = active.title.split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+
+      const lineHeight = 84;
+      const startY = h / 2 + 16 - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((l, i) => ctx.fillText(l, w / 2, startY + i * lineHeight));
+
+      if (active.noWifi || active.sub) {
+        ctx.fillStyle = "#8e8e98";
+        ctx.font = '500 26px "DM Sans", -apple-system, sans-serif';
+        ctx.fillText(active.noWifi ? "no Internet connection anymore" : active.sub, w / 2, startY + lines.length * lineHeight + 18);
+      }
+      ctx.restore();
+
+      previewEl.src"Flying to STX", color: "#db2777", tz: "America/New_York", gmt: "GMT-5", noWifi: true },
       { title: "Landed in STX", color: "#16a34a", tz: "America/St_Croix", gmt: "GMT-4" }
     ];
 
