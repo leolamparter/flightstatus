@@ -1,5 +1,6 @@
-// Default secret swipe pattern: top-left -> top-right -> bottom-right -> bottom-left
-const SECRET_PATTERN = "0-2-8-6";
+// Hardcoded repo config
+const GH_OWNER = "leolamparter";
+const GH_REPO = "flightstatus";
 
 const ICONS = {
   car: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`,
@@ -18,103 +19,110 @@ const ICONS = {
 };
 
 const STEPS = [
-  // DUS
-  { title: "Driving to airport", iso: "2026-12-22T03:30:00+01:00", color: "#3b82f6", icon: "car" },
-  { title: "At airport DUS", iso: "2026-12-22T04:15:00+01:00", color: "#60a5fa", icon: "building" },
-  { title: "Checking in", iso: "2026-12-22T04:30:00+01:00", color: "#818cf8", icon: "ticket" },
-  { title: "Security", iso: "2026-12-22T04:55:00+01:00", color: "#a78bfa", icon: "shield" },
-  { title: "Going to gate", iso: "2026-12-22T05:20:00+01:00", color: "#38bdf8", icon: "walk" },
-  { title: "At gate", iso: "2026-12-22T05:30:00+01:00", color: "#2dd4bf", icon: "gate" },
-  { title: "Boarding soon", iso: "2026-12-22T05:45:00+01:00", color: "#f59e0b", icon: "clock" },
-  { title: "Boarded", iso: "2026-12-22T06:00:00+01:00", color: "#f97316", icon: "seat", noWifi: true },
-  { title: "Flying to London", iso: "2026-12-22T06:20:00+01:00", color: "#6366f1", icon: "plane", noWifi: true },
+  // DUS (GMT+1)
+  { title: "Driving to airport", color: "#3b82f6", icon: "car", tz: "Europe/Berlin" },
+  { title: "At airport DUS", color: "#60a5fa", icon: "building", tz: "Europe/Berlin" },
+  { title: "Checking in", color: "#818cf8", icon: "ticket", tz: "Europe/Berlin" },
+  { title: "Security", color: "#a78bfa", icon: "shield", tz: "Europe/Berlin" },
+  { title: "Going to gate", color: "#38bdf8", icon: "walk", tz: "Europe/Berlin" },
+  { title: "At gate", color: "#2dd4bf", icon: "gate", tz: "Europe/Berlin" },
+  { title: "Boarding soon", color: "#f59e0b", icon: "clock", tz: "Europe/Berlin" },
+  { title: "Boarded", color: "#f97316", icon: "seat", tz: "Europe/Berlin", noWifi: true },
+  { title: "Flying to London", color: "#6366f1", icon: "plane", tz: "Europe/Berlin", noWifi: true },
 
-  // LHR
-  { title: "Landed / Security in London", iso: "2026-12-22T06:55:00+00:00", color: "#14b8a6", icon: "land" },
-  { title: "Going to gate in London", iso: "2026-12-22T08:00:00+00:00", color: "#38bdf8", icon: "walk" },
-  { title: "At gate in London", iso: "2026-12-22T08:20:00+00:00", color: "#2dd4bf", icon: "gate" },
-  { title: "Boarding soon to Miami", iso: "2026-12-22T10:30:00+00:00", color: "#f59e0b", icon: "clock" },
-  { title: "Boarded to Miami", iso: "2026-12-22T10:55:00+00:00", color: "#f97316", icon: "seat", noWifi: true },
-  { title: "Flying to Miami", iso: "2026-12-22T11:15:00+00:00", color: "#8b5cf6", icon: "plane", noWifi: true },
+  // LHR (GMT+0)
+  { title: "Landed / Security in London", color: "#14b8a6", icon: "land", tz: "Europe/London" },
+  { title: "Going to gate in London", color: "#38bdf8", icon: "walk", tz: "Europe/London" },
+  { title: "At gate in London", color: "#2dd4bf", icon: "gate", tz: "Europe/London" },
+  { title: "Boarding soon to Miami", color: "#f59e0b", icon: "clock", tz: "Europe/London" },
+  { title: "Boarded to Miami", color: "#f97316", icon: "seat", tz: "Europe/London", noWifi: true },
+  { title: "Flying to Miami", color: "#8b5cf6", icon: "plane", tz: "Europe/London", noWifi: true },
 
-  // MIA
-  { title: "Landed / Security in Miami", iso: "2026-12-22T16:10:00-05:00", color: "#14b8a6", icon: "land" },
-  { title: "Going to gate in Miami", iso: "2026-12-22T17:15:00-05:00", color: "#38bdf8", icon: "walk" },
-  { title: "At gate in Miami", iso: "2026-12-22T17:30:00-05:00", color: "#2dd4bf", icon: "gate" },
-  { title: "Boarding soon to STX", iso: "2026-12-22T18:15:00-05:00", color: "#f59e0b", icon: "clock" },
-  { title: "Boarded to STX", iso: "2026-12-22T18:35:00-05:00", color: "#f97316", icon: "seat", noWifi: true },
-  { title: "Flying to STX", iso: "2026-12-22T18:55:00-05:00", color: "#ec4899", icon: "plane", noWifi: true },
+  // MIA (GMT-5)
+  { title: "Landed / Security in Miami", color: "#14b8a6", icon: "land", tz: "America/New_York" },
+  { title: "Going to gate in Miami", color: "#38bdf8", icon: "walk", tz: "America/New_York" },
+  { title: "At gate in Miami", color: "#2dd4bf", icon: "gate", tz: "America/New_York" },
+  { title: "Boarding soon to STX", color: "#f59e0b", icon: "clock", tz: "America/New_York" },
+  { title: "Boarded to STX", color: "#f97316", icon: "seat", tz: "America/New_York", noWifi: true },
+  { title: "Flying to STX", color: "#ec4899", icon: "plane", tz: "America/New_York", noWifi: true },
 
-  // STX
-  { title: "Landed in STX", iso: "2026-12-22T22:57:00-04:00", color: "#22c55e", icon: "home" }
+  // STX (GMT-4)
+  { title: "Landed in STX", color: "#22c55e", icon: "home", tz: "America/St_Croix" }
 ];
 
 let currentStep = 0;
 let currentCustom = null;
 
-const viewerTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
-document.getElementById("tz-badge").textContent = `Your timezone: ${viewerTZ}`;
-
-function formatLocalTime(iso) {
-  return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+function getGmtOffsetLabel(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    timeZoneName: "shortOffset"
+  }).formatToParts(date);
+  const tzPart = parts.find((p) => p.type === "timeZoneName");
+  return tzPart ? tzPart.value : timeZone;
 }
+
+function updateClocks() {
+  const now = new Date();
+  const viewerTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const myTZ = STEPS[currentStep]?.tz || "Europe/Berlin";
+
+  document.getElementById("their-time").textContent = now.toLocaleTimeString([], {
+    timeZone: viewerTZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+  document.getElementById("their-tz").textContent = `${viewerTZ.replace(/_/g, " ")} (${getGmtOffsetLabel(now, viewerTZ)})`;
+
+  document.getElementById("my-time").textContent = now.toLocaleTimeString([], {
+    timeZone: myTZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+  document.getElementById("my-tz").textContent = `${myTZ.replace(/_/g, " ")} (${getGmtOffsetLabel(now, myTZ)})`;
+}
+
+setInterval(updateClocks, 1000);
+updateClocks();
 
 function render(stepIndex, custom, updatedAt) {
   currentStep = Math.max(0, Math.min(STEPS.length - 1, stepIndex));
   currentCustom = custom || null;
 
-  const card = document.getElementById("current-card");
-  const labelEl = document.getElementById("current-label");
-  const iconEl = document.getElementById("current-icon");
-  const titleEl = document.getElementById("current-title");
-  const noWifiEl = document.getElementById("current-nowifi");
-  const subEl = document.getElementById("current-sub");
+  const root = document.documentElement;
+  const iconEl = document.getElementById("status-icon");
+  const textEl = document.getElementById("status-text");
+  const noWifiEl = document.getElementById("no-wifi");
+  const subEl = document.getElementById("status-sub");
 
   if (currentCustom && currentCustom.text) {
-    const color = currentCustom.color || "#ef4444";
-    card.style.setProperty("--status-color", color);
-    labelEl.textContent = "Custom Update";
+    root.style.setProperty("--status-color", currentCustom.color || "#ef4444");
     iconEl.innerHTML = ICONS.alert;
-    titleEl.textContent = currentCustom.text;
+    textEl.textContent = currentCustom.text;
     noWifiEl.classList.add("hidden");
     subEl.textContent = currentCustom.sub || "";
   } else {
     const cur = STEPS[currentStep];
-    card.style.setProperty("--status-color", cur.color);
-    labelEl.textContent = "Current Status";
+    root.style.setProperty("--status-color", cur.color);
     iconEl.innerHTML = ICONS[cur.icon];
-    titleEl.textContent = cur.title;
+    textEl.textContent = cur.title;
     if (cur.noWifi) {
       noWifiEl.innerHTML = `${ICONS.wifiOff}<span>no Internet connection anymore</span>`;
       noWifiEl.classList.remove("hidden");
     } else {
       noWifiEl.classList.add("hidden");
     }
-    subEl.textContent = `Est. ${formatLocalTime(cur.iso)}`;
+    subEl.textContent = "";
   }
 
   document.getElementById("last-updated").textContent = updatedAt
     ? `Updated ${new Date(updatedAt).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}`
     : "";
 
-  const tl = document.getElementById("timeline");
-  tl.innerHTML = "";
-  STEPS.forEach((s, i) => {
-    const div = document.createElement("div");
-    div.className = "step" + (i === currentStep && !currentCustom ? " active" : i < currentStep ? " done" : "");
-    div.style.setProperty("--step-color", s.color);
-    div.innerHTML = `
-      <div class="step-main">
-        <div class="step-icon">${ICONS[s.icon]}</div>
-        <div class="step-left">
-          <div class="step-title">${s.title}</div>
-          ${s.noWifi ? `<div class="step-desc">${ICONS.wifiOff} no Internet connection anymore</div>` : ""}
-        </div>
-      </div>
-      <div class="step-time">${formatLocalTime(s.iso)}</div>
-    `;
-    tl.appendChild(div);
-  });
+  document.getElementById("step-indicator").textContent = `Step ${currentStep + 1} / ${STEPS.length} · ${STEPS[currentStep].title}`;
+  updateClocks();
 }
 
 async function fetchStatus() {
@@ -131,27 +139,113 @@ async function fetchStatus() {
 fetchStatus();
 setInterval(fetchStatus, 15000);
 
-// Triple-tap header to open pattern unlock
-let tapCount = 0;
-let tapTimer = null;
-document.querySelector("header").addEventListener("click", () => {
-  tapCount++;
-  clearTimeout(tapTimer);
-  tapTimer = setTimeout(() => (tapCount = 0), 600);
-  if (tapCount >= 3) {
-    tapCount = 0;
-    document.getElementById("pattern-modal").classList.remove("hidden");
-  }
+// Triple-tap top clocks OR "CURRENT STATUS" to open admin modal
+function attachTripleTap(el) {
+  let count = 0;
+  let timer = null;
+  el.addEventListener("click", () => {
+    count++;
+    clearTimeout(timer);
+    timer = setTimeout(() => (count = 0), 600);
+    if (count >= 3) {
+      count = 0;
+      openAdmin();
+    }
+  });
+}
+
+attachTripleTap(document.getElementById("top-trigger"));
+attachTripleTap(document.getElementById("status-trigger"));
+
+// Admin Modal & GitHub API Commit
+const adminModal = document.getElementById("admin-modal");
+const adminMsg = document.getElementById("admin-msg");
+
+function openAdmin() {
+  document.getElementById("gh-token").value = localStorage.getItem("ft_token") || "";
+  adminMsg.textContent = "";
+  adminModal.classList.remove("hidden");
+}
+
+document.getElementById("save-token").addEventListener("click", () => {
+  const tok = document.getElementById("gh-token").value.trim();
+  localStorage.setItem("ft_token", tok);
+  adminMsg.textContent = tok ? "Key saved locally." : "Key cleared.";
 });
 
-// Pattern Lock Grid
-const grid = document.getElementById("pattern-grid");
-const patternMsg = document.getElementById("pattern-msg");
-let drawing = false;
-let selected = [];
+document.getElementById("btn-close").addEventListener("click", () => {
+  adminModal.classList.add("hidden");
+});
 
-for (let i = 0; i < 9; i++) {
-  const dot = document.createElement("div");
+async function pushState(newStep, newCustom, commitMsg) {
+  const token = (document.getElementById("gh-token").value || localStorage.getItem("ft_token") || "").trim();
+  if (!token) {
+    adminMsg.textContent = "Paste your PAT key first.";
+    return;
+  }
+  localStorage.setItem("ft_token", token);
+
+  adminMsg.textContent = "Updating GitHub...";
+  const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/status.json`;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json"
+  };
+
+  try {
+    const getRes = await fetch(url, { headers });
+    if (!getRes.ok) throw new Error(`GET failed (${getRes.status})`);
+    const fileData = await getRes.json();
+
+    const payload = {
+      step: newStep,
+      custom: newCustom,
+      updatedAt: new Date().toISOString()
+    };
+
+    const putRes = await fetch(url, {
+      method: "PUT",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: commitMsg,
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2)))),
+        sha: fileData.sha
+      })
+    });
+
+    if (!putRes.ok) throw new Error(`PUT failed (${putRes.status})`);
+    render(newStep, newCustom, payload.updatedAt);
+    adminMsg.textContent = "Updated! Live in ~30–60s.";
+  } catch (err) {
+    adminMsg.textContent = `Error: ${err.message}`;
+  }
+}
+
+document.getElementById("btn-next").addEventListener("click", () => {
+  const next = Math.min(STEPS.length - 1, currentStep + 1);
+  pushState(next, null, `Status: ${STEPS[next].title}`);
+});
+
+document.getElementById("btn-prev").addEventListener("click", () => {
+  const prev = Math.max(0, currentStep - 1);
+  pushState(prev, null, `Status: ${STEPS[prev].title}`);
+});
+
+document.getElementById("btn-set-custom").addEventListener("click", () => {
+  const text = document.getElementById("custom-text").value.trim();
+  const color = document.getElementById("custom-color").value;
+  const sub = document.getElementById("custom-sub").value.trim();
+  if (!text) {
+    adminMsg.textContent = "Type a custom status first.";
+    return;
+  }
+  pushState(currentStep, { text, color, sub }, `Custom: ${text}`);
+});
+
+document.getElementById("btn-clear-custom").addEventListener("click", () => {
+  pushState(currentStep, null, "Cleared custom status");
+});
+nst dot = document.createElement("div");
   dot.className = "dot";
   dot.dataset.idx = i;
   grid.appendChild(dot);
