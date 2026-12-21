@@ -1,5 +1,9 @@
 {
-  "step": 12,
-  "custom": null,
-  "updatedAt": "2026-12-21T22:54:23.250Z"
+  "step": 1,
+  "custom": {
+    "text": "Flight delayed 15 minutes",
+    "color": "#ef4444",
+    "sub": "All still well"
+  },
+  "updatedAt": "2026-12-21T22:55:03.905Z"
 }
