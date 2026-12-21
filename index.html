@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUS → STX Flight Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="route">DUS <span class="arrow">→</span> LHR <span class="arrow">→</span> MIA <span class="arrow">→</span> STX</div>
+      <div class="meta">Tue, Dec 22, 2026 · AA: JQZINM · BA: 2DCWV2</div>
+      <div class="tz-badge" id="tz-badge">Detecting timezone...</div>
+    </header>
+
+    <section class="card current-status" id="current-card">
+      <div class="label" id="current-label">Current Status</div>
+      <div class="current-icon" id="current-icon"></div>
+      <div class="status-title" id="current-title">Loading...</div>
+      <div class="no-wifi hidden" id="current-nowifi"></div>
+      <div class="status-sub" id="current-sub"></div>
+      <div class="updated" id="last-updated"></div>
+    </section>
+
+    <section class="timeline" id="timeline"></section>
+  </main>
+
+  <!-- Secret swipe pattern modal (triple-tap header) -->
+  <div id="pattern-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-title">Swipe Pattern to Unlock</div>
+      <div class="pattern-hint">Default: Top-Left → Top-Right → Bottom-Right → Bottom-Left</div>
+      <div class="pattern-grid" id="pattern-grid"></div>
+      <div class="pattern-msg" id="pattern-msg"></div>
+      <button class="btn-secondary" id="close-modal">Close</button>
+    </div>
+  </div>
+
+  <!-- Admin controls modal -->
+  <div id="admin-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-title">Update Flight Status</div>
+
+      <div id="token-setup" class="token-setup hidden">
+        <input type="text" id="gh-owner" placeholder="GitHub username (e.g. leolamparter)" />
+        <input type="text" id="gh-repo" placeholder="Repo name (e.g. flight-tracker)" />
+        <input type="password" id="gh-token" placeholder="Fine-grained PAT (Contents: R/W)" />
+        <button class="btn-secondary" id="save-gh">Save Config Locally</button>
+      </div>
+
+      <div class="admin-actions">
+        <button class="btn-primary" id="btn-next">Next Status →</button>
+        <div class="admin-row">
+          <button class="btn-secondary" id="btn-prev">← Back</button>
+          <button class="btn-secondary" id="btn-config">Config</button>
+          <button class="btn-secondary" id="btn-lock">Lock</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="custom-box">
+        <div class="custom-label">Custom Override (e.g. Delay)</div>
+        <input type="text" id="custom-text" placeholder="e.g. Flight delayed 45 min" />
+        <div class="custom-row">
+          <input type="color" id="custom-color" value="#ef4444" title="Pick status color" />
+          <input type="text" id="custom-sub" placeholder="Optional note (e.g. New gate B12)" />
+        </div>
+        <div class="admin-row">
+          <button class="btn-custom" id="btn-set-custom">Set Custom</button>
+          <button class="btn-secondary" id="btn-clear-custom">Clear</button>
+        </div>
+      </div>
+
+      <div class="pattern-msg" id="admin-msg"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
