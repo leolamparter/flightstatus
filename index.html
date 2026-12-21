@@ -6,7 +6,7 @@
   <title>DUS → STX</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #000000;
@@ -42,12 +42,19 @@
       gap: 4px;
       font-variant-numeric: tabular-nums;
       user-select: none;
-      -webkit-tap-highlight-color: transparent;
       cursor: pointer;
     }
 
-    .clock-main { font-size: 1.05rem; font-weight: 500; color: #8e8e98; }
-    .clock-sub { font-size: 0.85rem; color: var(--gray-dim); }
+    .clock-main {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #8e8e98;
+    }
+
+    .clock-sub {
+      font-size: 0.85rem;
+      color: var(--gray-dim);
+    }
 
     .stage {
       position: relative;
@@ -57,7 +64,6 @@
       width: 100%;
       max-width: 560px;
       user-select: none;
-      -webkit-tap-highlight-color: transparent;
       cursor: pointer;
     }
 
@@ -133,7 +139,7 @@
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -143,9 +149,9 @@
 
     .modal-box {
       width: 100%;
-      max-width: 360px;
+      max-width: 350px;
       background: #0a0a0d;
-      border: 1px solid #1f1f24;
+      border: 1px solid #222229;
       border-radius: 16px;
       padding: 20px;
       display: flex;
@@ -157,19 +163,17 @@
 
     .modal-title { font-size: 0.9rem; font-weight: 600; color: var(--gray); text-align: center; }
     .step-meta { font-size: 0.78rem; color: var(--gray); text-align: center; }
-    .divider { height: 1px; background: #1a1a1f; }
+    .divider { height: 1px; background: #1b1b21; }
     .stack { display: flex; flex-direction: column; gap: 8px; }
     .row { display: flex; gap: 8px; align-items: center; }
-    .row > select, .row > input[type="text"], .row > input[type="password"] { flex: 1; min-width: 0; }
-    .row > input[type="color"] { width: 44px; height: 40px; padding: 2px; flex: 0 0 44px; }
-    .row > button.shrink { flex: 0 0 auto; }
-    .row > button:not(.shrink) { flex: 1; }
+    .row > * { flex: 1; }
+    .row input[type="color"] { flex: 0 0 44px; width: 44px; height: 40px; padding: 2px; }
 
     select, input[type="text"], input[type="password"] {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid #24242b;
+      border: 1px solid #25252d;
       background: #000;
       color: #fff;
       font-family: inherit;
@@ -178,7 +182,7 @@
 
     input[type="color"] {
       border-radius: 10px;
-      border: 1px solid #24242b;
+      border: 1px solid #25252d;
       background: #000;
       cursor: pointer;
     }
@@ -193,13 +197,13 @@
       font-size: 0.85rem;
     }
     .btn-primary { background: #1e53a8; color: #fff; }
-    .btn-secondary { background: #15151a; color: #e4e4e7; border: 1px solid #24242b; }
-    .msg { min-height: 18px; font-size: 0.78rem; color: var(--gray); text-align: center; word-break: break-word; }
+    .btn-secondary { background: #15151b; color: #e4e4e7; border: 1px solid #25252d; }
+    .msg { min-height: 18px; font-size: 0.78rem; color: var(--gray); text-align: center; }
 
-    .preview-img {
+    .card-preview {
       width: 100%;
       border-radius: 12px;
-      border: 1px solid #24242b;
+      border: 1px solid #25252d;
       display: block;
     }
   </style>
@@ -207,8 +211,8 @@
 <body>
   <main class="screen">
     <div class="clocks" id="top-trigger">
-      <div class="clock-main" id="their-time">--:--:--</div>
-      <div class="clock-sub" id="my-time">--:--:-- · GMT+1</div>
+      <div class="clock-main" id="their-time">00:00:00</div>
+      <div class="clock-sub" id="my-time">00:00:00 · GMT+1</div>
     </div>
 
     <section class="stage" id="status-trigger">
@@ -228,7 +232,7 @@
 
       <div class="row">
         <input type="password" id="gh-token" placeholder="Fine-grained PAT" />
-        <button class="btn-secondary shrink" id="save-token">Save</button>
+        <button class="btn-secondary" id="save-token">Save</button>
       </div>
 
       <div class="step-meta" id="step-meta">1 / 22 · Driving to airport</div>
@@ -236,11 +240,12 @@
       <div class="stack">
         <div class="row">
           <select id="step-select"></select>
-          <button class="btn-primary shrink" id="btn-set-step">Set</button>
+          <button class="btn-primary" id="btn-set-step">Set</button>
         </div>
+        <button class="btn-primary" id="btn-next">Next →</button>
         <div class="row">
           <button class="btn-secondary" id="btn-prev">← Back</button>
-          <button class="btn-secondary" id="btn-next">Next →</button>
+          <button class="btn-secondary" id="btn-close">Close</button>
         </div>
       </div>
 
@@ -260,44 +265,292 @@
 
       <div class="divider"></div>
 
-      <div class="stack">
-        <button class="btn-primary" id="btn-copy-card">Copy Update Card</button>
-        <button class="btn-secondary" id="btn-close">Close</button>
-        <img id="card-preview" class="preview-img hidden" alt="Update card preview" />
-      </div>
+      <button class="btn-secondary" id="btn-copy-card">Copy Card</button>
+      <img id="card-preview" class="card-preview hidden" alt="Flight update card" />
 
       <div class="msg" id="admin-msg"></div>
     </div>
   </div>
 
   <script>
-    (function () {
-      const GH_OWNER = "leolamparter";
-      const GH_REPO = "flightstatus";
+    const GH_OWNER = "leolamparter";
+    const GH_REPO = "flightstatus";
 
-      const WIFI_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>';
+    const WIFI_OFF_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>`;
 
-      const STEPS = [
-        { title: "Driving to airport", color: "#2563eb", offsetHours: 1, gmt: "GMT+1" },
-        { title: "At airport DUS", color: "#3b82f6", offsetHours: 1, gmt: "GMT+1" },
-        { title: "Checking in", color: "#6366f1", offsetHours: 1, gmt: "GMT+1" },
-        { title: "Security", color: "#7c3aed", offsetHours: 1, gmt: "GMT+1" },
-        { title: "Going to gate", color: "#0284c7", offsetHours: 1, gmt: "GMT+1" },
-        { title: "At gate", color: "#0d9488", offsetHours: 1, gmt: "GMT+1" },
-        { title: "Boarding soon", color: "#d97706", offsetHours: 1, gmt: "GMT+1" },
-        { title: "Boarded", color: "#ea580c", offsetHours: 1, gmt: "GMT+1", noWifi: true },
-        { title: "Flying to London", color: "#4f46e5", offsetHours: 1, gmt: "GMT+1", noWifi: true },
-        { title: "Landed / Security in London", color: "#0f766e", offsetHours: 0, gmt: "GMT+0" },
-        { title: "Going to gate in London", color: "#0284c7", offsetHours: 0, gmt: "GMT+0" },
-        { title: "At gate in London", color: "#0d9488", offsetHours: 0, gmt: "GMT+0" },
-        { title: "Boarding soon to Miami", color: "#d97706", offsetHours: 0, gmt: "GMT+0" },
-        { title: "Boarded to Miami", color: "#ea580c", offsetHours: 0, gmt: "GMT+0", noWifi: true },
-        { title: "Flying to Miami", color: "#7c3aed", offsetHours: 0, gmt: "GMT+0", noWifi: true },
-        { title: "Landed / Security in Miami", color: "#0f766e", offsetHours: -5, gmt: "GMT-5" },
-        { title: "Going to gate in Miami", color: "#0284c7", offsetHours: -5, gmt: "GMT-5" },
-        { title: "At gate in Miami", color: "#0d9488", offsetHours: -5, gmt: "GMT-5" },
-        { title: "Boarding soon to STX", color: "#d97706", offsetHours: -5, gmt: "GMT-5" },
-        { title: "Boarded to STX", col<!DOCTYPE html>
+    const STEPS = [
+      { title: "Driving to airport", color: "#2563eb", tz: "Europe/Berlin", gmt: "GMT+1" },
+      { title: "At airport DUS", color: "#3b82f6", tz: "Europe/Berlin", gmt: "GMT+1" },
+      { title: "Checking in", color: "#6366f1", tz: "Europe/Berlin", gmt: "GMT+1" },
+      { title: "Security", color: "#7c3aed", tz: "Europe/Berlin", gmt: "GMT+1" },
+      { title: "Going to gate", color: "#0284c7", tz: "Europe/Berlin", gmt: "GMT+1" },
+      { title: "At gate", color: "#0d9488", tz: "Europe/Berlin", gmt: "GMT+1" },
+      { title: "Boarding soon", color: "#d97706", tz: "Europe/Berlin", gmt: "GMT+1" },
+      { title: "Boarded", color: "#ea580c", tz: "Europe/Berlin", gmt: "GMT+1", noWifi: true },
+      { title: "Flying to London", color: "#4f46e5", tz: "Europe/Berlin", gmt: "GMT+1", noWifi: true },
+      { title: "Landed / Security in London", color: "#0f766e", tz: "Europe/London", gmt: "GMT+0" },
+      { title: "Going to gate in London", color: "#0284c7", tz: "Europe/London", gmt: "GMT+0" },
+      { title: "At gate in London", color: "#0d9488", tz: "Europe/London", gmt: "GMT+0" },
+      { title: "Boarding soon to Miami", color: "#d97706", tz: "Europe/London", gmt: "GMT+0" },
+      { title: "Boarded to Miami", color: "#ea580c", tz: "Europe/London", gmt: "GMT+0", noWifi: true },
+      { title: "Flying to Miami", color: "#7c3aed", tz: "Europe/London", gmt: "GMT+0", noWifi: true },
+      { title: "Landed / Security in Miami", color: "#0f766e", tz: "America/New_York", gmt: "GMT-5" },
+      { title: "Going to gate in Miami", color: "#0284c7", tz: "America/New_York", gmt: "GMT-5" },
+      { title: "At gate in Miami", color: "#0d9488", tz: "America/New_York", gmt: "GMT-5" },
+      { title: "Boarding soon to STX", color: "#d97706", tz: "America/New_York", gmt: "GMT-5" },
+      { title: "Boarded to STX", color: "#ea580c", tz: "America/New_York", gmt: "GMT-5", noWifi: true },
+      { title: "Flying to STX", color: "#db2777", tz: "America/New_York", gmt: "GMT-5", noWifi: true },
+      { title: "Landed in STX", color: "#16a34a", tz: "America/St_Croix", gmt: "GMT-4" }
+    ];
+
+    const stepSelect = document.getElementById("step-select");
+    STEPS.forEach((s, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `${i + 1}. ${s.title}`;
+      stepSelect.appendChild(opt);
+    });
+
+    let currentStep = 0;
+    let currentCustom = null;
+
+    function formatClock(date, timeZone) {
+      try {
+        return new Intl.DateTimeFormat("en-GB", {
+          timeZone,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).format(date);
+      } catch {
+        return date.toTimeString().slice(0, 8);
+      }
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const viewerTZ = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const step = STEPS[currentStep] || STEPS[0];
+      document.getElementById("their-time").textContent = formatClock(now, viewerTZ);
+      document.getElementById("my-time").textContent = `${formatClock(now, step.tz)} · ${step.gmt}`;
+    }
+
+    function render(stepIndex, custom) {
+      currentStep = Math.max(0, Math.min(STEPS.length - 1, Number(stepIndex) || 0));
+      currentCustom = custom && custom.text ? custom : null;
+      stepSelect.value = String(currentStep);
+
+      const step = STEPS[currentStep];
+      const textEl = document.getElementById("status-text");
+      const noWifiEl = document.getElementById("no-wifi");
+      const subEl = document.getElementById("sub-note");
+
+      if (currentCustom) {
+        document.documentElement.style.setProperty("--glow", currentCustom.color || "#dc2626");
+        textEl.textContent = currentCustom.text;
+        noWifiEl.classList.add("hidden");
+        subEl.textContent = currentCustom.sub || "";
+      } else {
+        document.documentElement.style.setProperty("--glow", step.color);
+        textEl.textContent = step.title;
+        if (step.noWifi) {
+          noWifiEl.innerHTML = `${WIFI_OFF_SVG}<span>no Internet connection anymore</span>`;
+          noWifiEl.classList.remove("hidden");
+        } else {
+          noWifiEl.classList.add("hidden");
+        }
+        subEl.textContent = "";
+      }
+
+      document.getElementById("step-meta").textContent = `${currentStep + 1} / ${STEPS.length} · ${step.title}`;
+      updateClocks();
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch(`status.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        render(data.step ?? 0, data.custom ?? null);
+      } catch {}
+    }
+
+    render(0, null);
+    setInterval(updateClocks, 1000);
+    fetchStatus();
+    setInterval(fetchStatus, 15000);
+
+    function attachTripleTap(el) {
+      let count = 0;
+      let timer = null;
+      el.addEventListener("click", () => {
+        count++;
+        clearTimeout(timer);
+        timer = setTimeout(() => (count = 0), 600);
+        if (count >= 3) {
+          count = 0;
+          document.getElementById("gh-token").value = localStorage.getItem("ft_token") || "";
+          document.getElementById("admin-msg").textContent = "";
+          document.getElementById("card-preview").classList.add("hidden");
+          document.getElementById("admin-modal").classList.remove("hidden");
+        }
+      });
+    }
+
+    attachTripleTap(document.getElementById("top-trigger"));
+    attachTripleTap(document.getElementById("status-trigger"));
+
+    document.getElementById("save-token").addEventListener("click", () => {
+      const v = document.getElementById("gh-token").value.trim();
+      localStorage.setItem("ft_token", v);
+      document.getElementById("admin-msg").textContent = v ? "Saved." : "Cleared.";
+    });
+
+    document.getElementById("btn-close").addEventListener("click", () => {
+      document.getElementById("admin-modal").classList.add("hidden");
+    });
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin);
+    }
+
+    async function pushState(step, custom, message) {
+      const token = (document.getElementById("gh-token").value || localStorage.getItem("ft_token") || "").trim();
+      const msgEl = document.getElementById("admin-msg");
+      if (!token) {
+        msgEl.textContent = "Paste PAT first.";
+        return;
+      }
+      localStorage.setItem("ft_token", token);
+      msgEl.textContent = "Saving...";
+
+      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/status.json`;
+      const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+
+      try {
+        const getRes = await fetch(url, { headers });
+        if (!getRes.ok) throw new Error(`GET ${getRes.status}`);
+        const file = await getRes.json();
+
+        const payload = { step, custom, updatedAt: new Date().toISOString() };
+        const putRes = await fetch(url, {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({ message, content: toBase64Utf8(JSON.stringify(payload, null, 2)), sha: file.sha })
+        });
+        if (!putRes.ok) throw new Error(`PUT ${putRes.status}`);
+
+        render(step, custom);
+        msgEl.textContent = "Updated.";
+      } catch (e) {
+        msgEl.textContent = e.message;
+      }
+    }
+
+    document.getElementById("btn-set-step").addEventListener("click", () => {
+      const idx = Number(stepSelect.value);
+      pushState(idx, null, `Status: ${STEPS[idx].title}`);
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      const next = Math.min(STEPS.length - 1, currentStep + 1);
+      pushState(next, null, `Status: ${STEPS[next].title}`);
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      const prev = Math.max(0, currentStep - 1);
+      pushState(prev, null, `Status: ${STEPS[prev].title}`);
+    });
+
+    document.getElementById("btn-set-custom").addEventListener("click", () => {
+      const text = document.getElementById("custom-text").value.trim();
+      const color = document.getElementById("custom-color").value;
+      const sub = document.getElementById("custom-sub").value.trim();
+      if (!text) return;
+      pushState(currentStep, { text, color, sub }, `Custom: ${text}`);
+    });
+
+    document.getElementById("btn-clear-custom").addEventListener("click", () => {
+      pushState(currentStep, null, "Cleared custom status");
+    });
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || "#2563eb").replace("#", "");
+      const num = parseInt(clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean, 16);
+      return `rgba(${(num >> 16) & 255},${(num >> 8) & 255},${num & 255},${alpha})`;
+    }
+
+    document.getElementById("btn-copy-card").addEventListener("click", async () => {
+      const msgEl = document.getElementById("admin-msg");
+      const preview = document.getElementById("card-preview");
+      const activeTitle = currentCustom ? currentCustom.text : STEPS[currentStep].title;
+      const activeColor = currentCustom ? (currentCustom.color || "#dc2626") : STEPS[currentStep].color;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 640;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      drawRoundRect(ctx, 48, 48, 984, 544, 44);
+      ctx.fillStyle = "#070709";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#1f1f27";
+      ctx.stroke();
+      ctx.clip();
+
+      const grad = ctx.createRadialGradient(540, 340, 10, 540, 340, 420);
+      grad.addColorStop(0, hexToRgba(activeColor, 0.55));
+      grad.addColorStop(0.55, hexToRgba(activeColor, 0.16));
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(48, 48, 984, 544);
+
+      ctx.fillStyle = "#ef4444";
+      ctx.font = '700 28px "DM Sans", -apple-system, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("FLIGHT UPDATE", 540, 240);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 68px "DM Sans", -apple-system, sans-serif';
+      ctx.fillText(activeTitle, 540, 340);
+      ctx.restore();
+
+      preview.src = canvas.toDataURL("image/png");
+      preview.classList.remove("hidden");
+
+      try {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!navigator.clipboard || !window.ClipboardItem || !blob) throw new Error();
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        msgEl.textContent = "Card copied.";
+      } catch {
+        msgEl.textContent = "Long-press image to copy.";
+      }
+    });
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
