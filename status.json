@@ -1,9 +1,5 @@
 {
   "step": 0,
-  "custom": {
-    "text": "Preparing to drive to airport",
-    "color": "#696969",
-    "sub": ""
-  },
-  "updatedAt": "2026-12-22T01:45:59.911Z"
+  "custom": null,
+  "updatedAt": "2026-12-22T02:37:00.934Z"
 }
