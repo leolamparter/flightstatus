@@ -1,5 +1,9 @@
 {
   "step": 9,
-  "custom": null,
-  "updatedAt": "2026-12-22T06:53:19.513Z"
+  "custom": {
+    "text": "Gate shows later. Eating.",
+    "color": "#00ff00",
+    "sub": "Flight delayed 20 minutes"
+  },
+  "updatedAt": "2026-12-22T07:43:40.866Z"
 }
